@@ -1,5 +1,11 @@
 # 黑喵工作台 · Nox Desk
 
+[MIT · 代码 / Code](LICENSE) · [品牌与素材 / Brand & media](BRAND-RIGHTS.md)
+
+**English quick start** — A local multi-agent workspace for group conversations, code review and task handoffs. With Node.js 24+, run `npm ci && npm start` from the repository root.
+
+本仓库提供源码。首次使用请按下方源码步骤启动，安装包和本地数据不在仓库中。
+
 在同一个群里，让不同模型讨论、写代码、互相审查。Node.js + TypeScript + 内置 SQLite，前端使用 React、Vite 和 Tailwind CSS。一个本机进程提供界面、API 和 SSE，不需要 Docker、Redis 或单独的数据库服务。
 
 ![黑喵工作台在 Windows 上的中文浅色界面](docs/workbench.png)
@@ -184,3 +190,6 @@ powershell.exe -NoProfile -NonInteractive -File tests/update-https.ps1
 ## NOX 个人品牌与版权声明
 
 © 2026–2027 NOX 原创出品，归属 NOX 个人品牌系列作品，未经授权禁止冒用名义二次打包或商业分发。
+
+
+以上品牌声明仅适用于品牌和相关素材；原创代码可依 [MIT](LICENSE) 用于商业项目。详见[授权范围](BRAND-RIGHTS.md)。
