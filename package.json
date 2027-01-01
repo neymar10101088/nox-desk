@@ -1,0 +1,48 @@
+{
+  "name": "nox-desk",
+  "version": "1.2.0",
+  "private": true,
+  "type": "module",
+  "description": "黑喵工作台 · Nox Desk，轻量的本地多智能体群聊工作台",
+  "releaseNotes": {
+    "zh": "「关于」新增一键更新，支持 HTTPS 发布目录、下载进度和安装包签名校验。",
+    "en": "Check for updates in About, connect an HTTPS release directory and follow the verified download."
+  },
+  "engines": {
+    "node": ">=24.0.0"
+  },
+  "scripts": {
+    "dev": "node --watch --disable-warning=ExperimentalWarning server/index.ts --dev",
+    "typecheck": "tsc -p tsconfig.json && tsc -p tsconfig.server.json --noEmit",
+    "build:server": "tsc -p tsconfig.server.json",
+    "build:client": "vite build",
+    "build": "npm run build:server && npm run build:client",
+    "start": "node --disable-warning=ExperimentalWarning scripts/start.mjs",
+    "test": "node --disable-warning=ExperimentalWarning --test tests/*.test.ts",
+    "test:e2e": "playwright test",
+    "build:win": "npm run build && node scripts/windows.mjs",
+    "install:win": "npm run build && node scripts/windows.mjs --install",
+    "test:win": "node tests/windows.mjs",
+    "check": "npm run typecheck && npm test && npm run build"
+  },
+  "dependencies": {
+    "@fontsource-variable/manrope": "^6.0.0",
+    "@lobehub/icons-static-svg": "^1.107.0",
+    "lucide-react": "^1.98.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "react-markdown": "^10.1.0",
+    "remark-gfm": "^4.0.1"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.66.1",
+    "@tailwindcss/vite": "^4.3.5",
+    "@types/node": "^24.19.5",
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0",
+    "@vitejs/plugin-react": "^6.4.0",
+    "tailwindcss": "^4.3.5",
+    "typescript": "~6.0.3",
+    "vite": "^8.4.6"
+  }
+}

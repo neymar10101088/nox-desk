@@ -1,0 +1,397 @@
+import { useSyncExternalStore } from 'react'
+export { roleTitle, promptTitle } from '../shared/roles.ts'
+
+// Compact local catalogue. Only UI strings pass through here, never arbitrary chat text.
+const english = {
+  白板已保存: 'Board saved',
+  '-共识白板.md': '-Shared-board.md',
+  收起白板: 'Hide board',
+  群共享白板: 'Room board',
+  共识白板: 'Shared board',
+  编辑白板: 'Edit board',
+  '导出 Markdown': 'Export Markdown',
+  关闭白板: 'Close board',
+  '编辑期间有新内容。': 'The board changed while you were editing.',
+  合并后检查: 'Merge and review',
+  '白板 Markdown 内容': 'Board Markdown',
+  取消: 'Cancel',
+  保存: 'Save',
+  把共识留在这里: 'Keep decisions here',
+  '可以摘录群消息、让 Bot 记录结论，或在接力审核结束后查看自动汇总。':
+    'Pin a message, ask a bot to note a decision, or run a review to add a summary.',
+  开始编辑: 'Start writing',
+  共享工作目录: 'Shared folder',
+  '未授权 · 仅本群可用': 'Access off · This room only',
+  管理: 'Manage',
+  绑定: 'Connect',
+  '已授权，可选择要共享给 API 的文件': 'Access granted. Choose files for API bots.',
+  共享目录已更新: 'Shared folder updated',
+  目录读写已关闭: 'Folder access turned off',
+  '最多共享 8 个文件。': 'You can share up to 8 files.',
+  切换到真实模型: 'Use live models',
+  保存共享设置: 'Save sharing settings',
+  授权并选择文件: 'Allow access and choose files',
+  关闭读写: 'Turn off access',
+  保存路径: 'Save path',
+  '演示模式不会访问本机目录。切换到真实模型后，你可以单独授权这个房间使用一个项目文件夹。':
+    'Demo rooms do not access local files. Switch to live models to grant this room access to a project folder.',
+  项目文件夹: 'Project folder',
+  '输入本机绝对路径，如 D:\\Projects\\app': 'Enter an absolute path, e.g. D:\\Projects\\app',
+  允许本群读写工作目录: 'Allow this room to read and write files',
+  '关闭时不读取文件，也不会向 CLI 传入此路径。':
+    'When off, the app reads no files and keeps the path from the CLI.',
+  '授权后，CLI Bot 可以在该目录中工作和修改文件，具体权限由本机 CLI 决定。API Bot 只会收到下方勾选的文件内容。请使用可信的项目与模型，避免包含密钥。':
+    'CLI bots can edit files here within their own permissions. API bots receive only the files you check below. Use trusted projects and models. Keep secrets out of shared files.',
+  '共享给 API Bot 的文件': 'Files for API bots',
+  筛选文件名: 'Filter by file name',
+  没有匹配的文本文件: 'No matching text files',
+  '单个 ≤ 48 KB，合计 ≤ 96 KB。': 'Up to 48 KB per file and 96 KB total.',
+  '目录较大，仅显示部分文件。': 'Large folder. Showing a partial list.',
+  '已过滤隐藏文件和部分敏感文件名。': 'Hidden files and some sensitive names are filtered out.',
+  '等本轮发言结束或先打断后再修改授权。': 'Finish or stop the current run before changing permissions.',
+  '仅被 @ 的 Bot 回复，可自动接力': 'Mention a bot to start a handoff.',
+  '全员依次发言，补充或反驳前面的观点': 'Each bot builds on the last reply.',
+  '按指定顺序协作，最后汇总到白板': 'Plan, implement, review and recap.',
+  切换协作模式: 'Change collaboration mode',
+  自动接力上限: 'Handoff limit',
+  最大自动接力轮数: 'Maximum automatic handoffs',
+  轮: 'rounds',
+  不接力: 'Off',
+  讨论轮数: 'Discussion rounds',
+  顺序: 'Order',
+  设置发言顺序: 'Set speaking order',
+  '· 首位复审': '· First reviews',
+  所有人: 'everyone',
+  位成员: 'members',
+  '请选择 32 KB 以内的普通文本文件': 'Choose a plain text file up to 32 KB.',
+  '只支持 UTF-8 文本或代码文件': 'Choose a UTF-8 text or code file.',
+  文件: 'File',
+  '消息和附件合计不能超过 32,000 个字符': 'Keep messages and attachments under 32,000 characters in total.',
+  '已记录。自由点名模式下，输入 @ 选择要回复的成员。': 'Saved. Use @ to ask a bot to reply in Mentions mode.',
+  正在回复: 'is replying',
+  全部打断: 'Stop all',
+  选择点名对象: 'Mention a member',
+  '文件内容将随消息发送给被触发的 Bot': 'The selected bots will receive this file with your message.',
+  移除附件: 'Remove attachment',
+  输入群聊消息: 'Message the room',
+  '输入消息，使用 @ 提及 Bot…': 'Write a message, use @ to mention a bot…',
+  '抛出一个问题，让所有成员依次讨论…': 'Ask a question and let everyone take a turn…',
+  '描述任务，让成员按顺序接力审核…': 'Describe the task for your team to implement and review…',
+  提及群成员: 'Mention a member',
+  附加文本或代码文件: 'Attach a text or code file',
+  'Enter 发送，Shift + Enter 换行': 'Enter to send, Shift + Enter for a new line',
+  'Enter 发送': 'Enter to send',
+  打断: 'Stop',
+  停止生成: 'Stop generating',
+  发送消息: 'Send message',
+  今天: 'Today',
+  昨天: 'Yesterday',
+  未检测到文件变化: 'No file changes found',
+  '· 部分范围': '· Partial scope',
+  '仅对比授权范围内的小型文本文件，包含执行期间的手动修改。':
+    'Compares small text files in scope, including manual edits made during this run.',
+  '仅列出前 24 项。': 'Showing the first 24 changes.',
+  所核对文本文件的版本标记: 'Version of the files checked',
+  部分文件未核实: 'Some files could not be verified',
+  '按意见交回上一位执行者，完成后再次复审。最多返工两次。':
+    'Send the feedback to the last worker for another review. Up to two revisions.',
+  返工并复审: 'Revise and review',
+  '已核对，文件版本一致': 'Files match the reviewed version',
+  '文件已变化，请重新复审': 'Files changed. Run a new review.',
+  暂无可核对的版本: 'No version available to check',
+  核对版本: 'Verify files',
+  重新复审: 'Review again',
+  已开启新上下文: 'New context started',
+  我: 'You',
+  已添加到共识白板: 'Added to the shared board',
+  编辑: 'Edit',
+  演示: 'Demo',
+  已打断: 'Stopped',
+  检查设置: 'Check settings',
+  重试: 'Retry',
+  消息操作: 'Message actions',
+  复制消息: 'Copy message',
+  添加到白板: 'Add to board',
+  重试回复: 'Retry reply',
+  重新发送: 'Send again',
+  删除消息: 'Delete message',
+  '删除这条消息？': 'Delete this message?',
+  '删除后将不再作为后续对话的上下文，累计用量保持不变。':
+    'Future turns will leave out this message. Recorded token usage stays the same.',
+  删除: 'Delete',
+  群聊消息: 'Room messages',
+  加载更早的消息: 'Load earlier messages',
+  '输入 @ 点名一位 Bot，或用 @所有人 开始讨论。':
+    'Mention a bot with @ or invite the whole room with @everyone.',
+  '发送第一条消息，让成员按顺序发言。': 'Send a message to let the team respond in order.',
+  添加群成员: 'Add members',
+  回到最新消息: 'Jump to latest',
+  '操作失败，请稍后重试。': 'Something went wrong. Please try again.',
+  '本地服务未连接，请检查黑喵工作台是否正在运行。':
+    'Cannot reach the local service. Check that Nox Desk is running.',
+  '操作未完成。': 'Could not complete the action.',
+  '缺少本地工作台状态。': 'Workspace state unavailable.',
+  群聊设置已保存: 'Room settings saved',
+  '已创建「': 'Created “',
+  接力顺序: 'Review order',
+  群聊设置: 'Room settings',
+  新建群聊: 'New room',
+  创建群聊: 'Create room',
+  房间名称: 'Room name',
+  '例如：产品脑暴群': 'e.g. Product brainstorm',
+  '群聊成员 ·': 'Members ·',
+  拖拽调整发言顺序: 'Drag to reorder',
+  上移: 'Move up',
+  下移: 'Move down',
+  '先创建空房间，然后从左栏添加 Bot。': 'Create an empty room, then add bots from the sidebar.',
+  由首位成员规划并复审: 'The first bot plans and reviews',
+  '仅一位成员时执行自检，不构成独立复审。':
+    'A solo bot can check its own work. Add another bot for independent review.',
+  '规划和复审阶段只读，执行阶段可使用已授权的目录。':
+    'Planning and review are read-only. Workers can use the authorized folder.',
+  本地演示: 'Local demo',
+  '使用示例回复，不访问网络或工作目录。': 'Try scripted replies without network or file access.',
+  '通过各 Bot 配置的 API 或 CLI 发言。': 'Use each bot’s configured API or CLI.',
+  '尚未配置连接。可以先建群，再从左下角设置模型。':
+    'need a connection. You can set it up in Settings after creating the room.',
+  '群内正在发言，请等待结束或打断后保存。': 'Finish or stop the current run before saving.',
+  'Bot 已更新': 'Bot updated',
+  已创建: 'created',
+  并加入本群: 'and added to this room',
+  '已删除 Bot': 'Bot deleted',
+  '删除 Bot': 'Delete bot',
+  '此 Bot 会从所有房间移除。已发送的消息、头像与模型信息会保留。':
+    'This bot will leave every room. Existing messages, avatars and model labels will stay.',
+  '编辑 Bot': 'Edit bot',
+  '新建 Bot': 'New bot',
+  保存修改: 'Save changes',
+  '创建 Bot': 'Create bot',
+  角色预设: 'Role presets',
+  头像样式: 'Avatar style',
+  头像颜色: 'Avatar color',
+  自定义头像颜色: 'Custom avatar color',
+  名字: 'Name',
+  '用于 @ 点名': 'Used for @mentions',
+  角色人设: 'Role',
+  '例如：交互设计师': 'e.g. Interaction designer',
+  模型连接: 'Model connection',
+  '本地 CLI': 'Local CLI',
+  '指定模型（可选）': 'Model override (optional)',
+  '跟随 CLI 默认模型': 'Use CLI default',
+  还未连接: 'No connection to',
+  '，保存后可在左下角「设置」中填写密钥。': '. Save this bot, then add a key in Settings.',
+  '同时开启本机 CLI 桥接（全局）': 'Enable CLI access for the workspace',
+  '系统提示词 · System Prompt': 'System prompt',
+  '描述这个 Bot 的职责、工作方式和回答风格…': 'Describe the bot’s responsibilities, approach and voice…',
+  '加入「': 'Join “',
+  '关联房间正在发言，结束后可编辑。': 'A room is using this bot. Wait for the run to finish before editing.',
+  '查看各模型 Token 用量': 'Token usage by model',
+  '本群 Token 估算': 'Estimated room usage',
+  模型: 'Model',
+  输入: 'Input',
+  输出: 'Output',
+  累计: 'Total',
+  '还没有模型用量。': 'No usage recorded yet.',
+  '优先使用接口报告的用量。演示与未报告用量的回复按文本估算。':
+    'Uses provider counts when available. Demo replies and unreported usage are estimated from text.',
+  '清空聊天记录？': 'Clear chat history?',
+  '这会删除本群所有消息并重置 Token 统计。共识白板将保留。此操作无法撤销。':
+    'This removes all messages in this room and resets token counts. The board stays. This cannot be undone.',
+  清空记录: 'Clear history',
+  '开启新上下文？': 'Start a new context?',
+  '旧消息会保留在聊天记录中。Bot 从下一条消息开始读取对话，共识白板继续共享。':
+    'Earlier messages stay visible. Bots start with your next message and keep access to the shared board.',
+  开启新上下文: 'New context',
+  '删除这个房间？': 'Delete this room?',
+  '」的聊天记录、白板与用量将一并删除。本地工作目录和 Bot 不受影响。':
+    '” and its messages, board and token history will be removed. Local files and bots will stay.',
+  删除房间: 'Delete room',
+  正在重连: 'Reconnecting',
+  空闲: 'Idle',
+  打开侧栏: 'Open sidebar',
+  展开侧栏: 'Expand sidebar',
+  本地演示说明: 'About local demo',
+  '本群按角色生成示例回复，模型徽章显示 Bot 的目标配置。演示不调用 API、CLI 或本地文件。':
+    'Scripted replies show how each bot would respond. Badges show its configured model. No API, CLI or file access is used.',
+  配置模型: 'Set up models',
+  已切换到真实模型: 'Live models enabled',
+  管理成员与发言顺序: 'Manage members and speaking order',
+  管理群成员: 'Manage members',
+  打断当前发言和后续任务: 'Stop this reply and all remaining turns',
+  打断当前发言: 'Stop current reply',
+  更多群聊操作: 'More room actions',
+  清空聊天记录: 'Clear chat history',
+  '正在重新连接本地服务…': 'Reconnecting to the local service…',
+  打开导航: 'Open navigation',
+  新建第一个群聊: 'Create your first room',
+  代码: 'Code',
+  复制代码: 'Copy code',
+  已复制: 'Copied',
+  请手动复制: 'Copy manually',
+  复制: 'Copy',
+  '[图片：': '[Image: ',
+  '本地 CLI 桥接': 'Local CLI bridge',
+  '使用本机已安装、已登录的命令行工具。': 'Use command-line tools installed and signed in on this computer.',
+  '启用本地 CLI 桥接': 'Enable local CLI bridge',
+  检测: 'Detect',
+  已检测: 'Detected',
+  '检测只读取版本，不消耗模型额度。开启后，在「新建 Bot」或「编辑 Bot」的模型连接中选择 CLI。':
+    'Detection checks the version without using model credits. Select the CLI in a bot’s model connection after enabling it.',
+  '默认使用临时空目录。要让编码助手改文件，请在群聊的「共识白板」里单独授权项目目录。关闭桥接会打断含 CLI 成员的活跃任务。':
+    'CLI bots start in an empty temporary folder. Grant folder access on the room’s shared board to allow edits. Turning off the bridge stops active runs involving CLI bots.',
+  设置已保存: 'Settings saved',
+  '连接成功 ·': 'Connected ·',
+  已删除自定义连接: 'Custom connection removed',
+  'OpenAI 兼容接口，使用 Chat Completions 协议。': 'Use an OpenAI-compatible Chat Completions endpoint.',
+  '使用 Responses API，可填入 GPT 或 Codex 模型。': 'Use the Responses API with GPT or Codex models.',
+  '使用 Anthropic Messages API。': 'Uses the Anthropic Messages API.',
+  '使用 Gemini 的 streamGenerateContent 接口。': 'Uses Gemini streamGenerateContent.',
+  '使用 DeepSeek 原生 Chat Completions 接口。': 'Uses the DeepSeek Chat Completions API.',
+  设置: 'Settings',
+  关于: 'About',
+  关于黑喵工作台: 'About Nox Desk',
+  检查更新: 'Check for updates',
+  重新检查: 'Check again',
+  '正在检查更新…': 'Checking for updates…',
+  已是最新版本: 'You’re up to date',
+  新版本: 'New version',
+  更新并重启: 'Update and restart',
+  '将自动重启，保留聊天记录和配置。': 'Your chats and settings will be kept when Nox Desk restarts.',
+  正在下载: 'Downloading',
+  下载进度: 'Download progress',
+  '正在校验并准备重启…': 'Verifying and preparing to restart…',
+  已更新至: 'Updated to',
+  更新来源: 'Update source',
+  本机发布目录: 'Local releases',
+  未设置: 'Not set',
+  'HTTPS 发布地址': 'HTTPS release URL',
+  保存并检查: 'Save and check',
+  '可填写发布目录或更新清单地址。': 'Enter a release folder or manifest URL.',
+  '留空使用本机发布目录。': ' Leave blank for local releases.',
+  '请填写不含账号、查询参数或片段的 HTTPS 地址。':
+    'Use an HTTPS address without credentials, query parameters or fragments.',
+  '无法保存更新来源，请检查本地数据目录。': 'Unable to save the source. Check the local data folder.',
+  '请先设置 HTTPS 发布地址。': 'Set an HTTPS release URL first.',
+  '更新未通过校验，已停止安装。请重新检查。': 'Verification failed. Installation stopped. Check again.',
+  '无法获取更新，请检查更新来源或网络连接。':
+    'Could not retrieve the update. Check the source or your connection.',
+  '连接超时，请重试。': 'The connection timed out. Try again.',
+  '还有任务或保存操作正在进行，请稍后再更新。':
+    'A task or save is still in progress. Update once it finishes.',
+  '有未保存的模型设置，请先保存或取消修改。': 'Save or discard your model settings before updating.',
+  '请先处理未发送的消息或未保存的白板。': 'Finish your unsent messages or save your board edits first.',
+  '请先关闭单独启动的本地服务，再重开工作台。': 'Stop the separate local service, then reopen Nox Desk.',
+  '请从已安装的桌面快捷方式打开工作台后再更新。': 'Open the installed desktop shortcut to update Nox Desk.',
+  '安装程序未能接手。请关闭其他工作台窗口后重试。':
+    'Setup could not start. Close other Nox Desk windows and try again.',
+  '更新未完成，请在「关于」中重试。': 'Update did not complete. Try again in About.',
+  '请在 Windows 桌面版中检查更新。': 'Check for updates in the Windows desktop app.',
+  'NOX 个人品牌与版权声明': 'NOX brand and copyright notice',
+  设置导航: 'Settings navigation',
+  'API 连接': 'API connections',
+  已配置: 'Configured',
+  自定义接口: 'Custom API',
+  '自定义 OpenAI 兼容接口': 'OpenAI-compatible API',
+  连接名称: 'Connection name',
+  '例如：本地模型': 'e.g. Local model',
+  '（可选）': ' (optional)',
+  '已保存，留空沿用原密钥': 'Saved. Leave blank to keep this key.',
+  正在使用环境变量: 'Using environment variable',
+  无鉴权可留空: 'Optional for unauthenticated services',
+  '粘贴 API Key': 'Paste API key',
+  隐藏密钥: 'Hide key',
+  查看本次输入: 'Show typed key',
+  清除已保存的密钥: 'Remove saved key',
+  默认模型: 'Default model',
+  输入完整模型名: 'Enter the full model ID',
+  '只向你信任的地址发送密钥与聊天内容。修改地址后需重新填写密钥。':
+    'Only send keys and messages to trusted endpoints. Re-enter the key if you change the URL.',
+  '密钥加密保存在本机，也支持': 'Keys are encrypted locally. You can also set',
+  '测试会发送一次简短请求。': 'Testing sends one short request.',
+  确认删除: 'Confirm deletion',
+  删除自定义连接: 'Delete custom connection',
+  测试连接: 'Test connection',
+  保存设置: 'Save settings',
+  当前群正在使用本地演示: 'This room is in demo mode',
+  收起侧栏: 'Collapse sidebar',
+  工作台导航: 'Workspace navigation',
+  关闭侧栏: 'Close sidebar',
+  群聊房间: 'Rooms',
+  创建第一个房间: 'Create your first room',
+  '我的 Bots': 'My bots',
+  '，点击编辑': ' · Click to edit',
+  '添加你的第一位 Bot': 'Add your first bot',
+  切换至浅色模式: 'Switch to light mode',
+  切换至深色模式: 'Switch to dark mode',
+  关闭: 'Close',
+  自由点名: 'Mentions',
+  圆桌讨论: 'Roundtable',
+  接力审核: 'Review relay',
+  规划: 'Plan',
+  执行: 'Implement',
+  复审: 'Review',
+  自检: 'Self-check',
+  通过: 'Approved',
+  需修改: 'Changes needed',
+  待核实: 'Unverified',
+  版本已变更: 'Outdated',
+  新增: 'Added',
+  修改: 'Modified',
+  黑喵工作台: 'Nox Desk',
+  自定义: 'Custom',
+  界面语言: 'Language',
+  暂无群聊: 'No rooms yet',
+  选择文件夹: 'Choose folder',
+  产品脑暴群: 'Product brainstorm',
+  代码评审群: 'Code review',
+  设计灵感库: 'Design ideas',
+} as const
+
+export type Term = keyof typeof english
+export type Language = 'zh' | 'en'
+const key = 'nox:language'
+const listeners = new Set<() => void>()
+const zhText = (key: Term): string => key
+const enText = (key: Term): string => english[key]
+const languages = {
+  zh: { en: false, locale: 'zh-CN', t: zhText },
+  en: { en: true, locale: 'en-US', t: enText },
+}
+let active: Language = localStorage.getItem(key) === 'en' ? 'en' : 'zh'
+export const getLanguage = () => active
+export const textNow = (key: Term) => languages[active].t(key)
+function subscribe(notify: () => void) {
+  listeners.add(notify)
+  return () => {
+    listeners.delete(notify)
+  }
+}
+function applyLanguage() {
+  document.documentElement.lang = languages[active].locale
+  document.title = active === 'en' ? 'Nox Desk' : '黑喵工作台 · Nox Desk'
+  for (const notify of listeners) notify()
+}
+export function setLanguage(next: Language) {
+  active = next
+  localStorage.setItem(key, next)
+  applyLanguage()
+}
+window.addEventListener('storage', event => {
+  if (event.key !== key) return
+  active = event.newValue === 'en' ? 'en' : 'zh'
+  applyLanguage()
+})
+applyLanguage()
+
+export function useLanguage() {
+  return languages[useSyncExternalStore(subscribe, getLanguage)]
+}
+
+export function roomTitle(room: { id: string; name: string }, en: boolean) {
+  const names: Record<string, Term> = { brainstorm: '产品脑暴群', review: '代码评审群', design: '设计灵感库' }
+  const name = names[room.id]
+  return en && name && room.name === name ? enText(name) : room.name
+}
+export function roundLabel(n: number, en: boolean) {
+  return en ? (n === 1 ? '1 round' : n + ' rounds') : n + ' 轮'
+}
